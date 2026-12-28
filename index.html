@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Link & IP Analysis System</title>
+<link rel="stylesheet" href="src/output.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script> 
+</head>
+<body>
+  <!-- Animated Matrix Background Canvas -->
+  <canvas id="matrixCanvas" class="fixed inset-0 w-full h-full pointer-events-none opacity-20 z-0"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 border-b border-green-500/30 bg-black/80 backdrop-blur-md px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse shadow-[0_0_8px_#4ade80]"></span>
+        <h1 class="text-sm md:text-base font-bold tracking-wider text-green-400">
+          SMART LINK &amp; IP OSINT
+        </h1>
+        <span class="text-[10px] px-2 py-0.5 rounded bg-green-500/15 border border-green-500/30 text-green-300">
+          SYSTEM ONLINE
+        </span>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs text-green-300/80">
+        <span id="liveDate" class="hidden sm:inline">--</span>
+        <span id="liveClock" class="text-green-400 font-semibold">--:--:--</span>
+        <button id="toggleSoundBtn" class="hover:text-green-300 transition flex items-center gap-1 border border-green-500/30 px-2 py-1 rounded bg-green-950/30">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>EN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 py-6 flex flex-col gap-6">
+
+      <!-- Interactive Tools Grid (Always Visible - Never Covered!) -->
+      <section aria-label="OSINT Modules">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs uppercase tracking-widest text-green-400/80 flex items-center gap-2">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            Select Analysis Module
+          </h2>
+          <span class="text-[11px] text-green-500/70">Click any tool to switch workspace</span>
+        </div>
+
+        <div id="toolsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <!-- Tool Cards are injected dynamically by app.js -->
+        </div>
+      </section>
+
+      <!-- Active Analysis Window (Positioned cleanly BELOW the tools grid) -->
+      <section id="analyzerWindow" class="rounded-xl border border-green-500/40 bg-panel shadow-[0_0_30px_rgba(34,197,94,0.12)] overflow-hidden transition-all duration-300">
+        
+        <!-- Window Title Bar -->
+        <div class="flex items-center justify-between px-4 py-2.5 bg-green-950/40 border-b border-green-500/30">
+          <div class="flex items-center gap-2">
+            <i id="activeToolIcon" data-lucide="globe" class="w-4 h-4 text-green-400"></i>
+            <span id="activeToolTitle" class="text-sm font-semibold text-green-300">Domain Analyzer</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="minimizeBtn" title="Toggle Collapse" class="p-1 text-green-400/70 hover:text-green-300 transition">
+              <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="clearBtn" title="Reset Output" class="p-1 text-green-400/70 hover:text-red-400 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Window Body -->
+        <div id="windowBody" class="p-5 md:p-6 space-y-6">
+          
+          <!-- Input Form -->
+          <form id="analyzeForm" class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <label id="inputLabel" for="targetInput" class="uppercase tracking-wider text-green-400 flex items-center gap-1.5">
+                <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                DOMAIN / URL / IP ANALYZER
+              </label>
+              <span id="inputHint" class="text-green-500/70 text-[11px]">Supports IPv4, Domains, and Full URLs</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="targetInput"
+                type="text"
+                placeholder="example.com"
+                value="example.com"
+                class="flex-1 bg-black/70 border border-green-500/40 rounded-lg px-4 py-2.5 text-sm text-green-100 placeholder-green-700 focus:outline-none focus:border-green-400 focus:ring-1 focus:ring-green-400 transition"
+                required
+              />
+              <button
+                type="submit"
+                class="bg-green-500 hover:bg-green-400 text-black font-bold px-6 py-2.5 rounded-lg text-sm flex items-center justify-center gap-2 transition shadow-[0_0_15px_rgba(34,197,94,0.35)] cursor-pointer"
+              >
+                <i data-lucide="radar" class="w-4 h-4"></i>
+                <span>Analyze</span>
+              </button>
+            </div>
+
+            <!-- Quick Sample Chips -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                <span class="text-green-500/70">Samples:</span>
+                <button type="button" data-sample="example.com" class="sample-btn px-2 py-0.5 rounded bg-green-950/60 border border-green-500/30 hover:border-green-400 text-green-300 transition">example.com</button>
+                <button type="button" data-sample="8.8.8.8" class="sample-btn px-2 py-0.5 rounded bg-green-950/60 border border-green-500/30 hover:border-green-400 text-green-300 transition">8.8.8.8</button>
+                <button type="button" data-sample="https://suspicious-login-verify.xyz/auth" class="sample-btn px-2 py-0.5 rounded bg-red-950/40 border border-red-500/40 hover:border-red-400 text-red-300 transition">suspicious-login.xyz</button>
+              </div>
+
+              <button
+                type="button"
+                id="exportJsonBtn"
+                class="text-xs px-3 py-1.5 rounded-lg border border-green-500/30 bg-green-950/30 hover:bg-green-900/40 text-green-300 flex items-center gap-1.5 transition"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export JSON</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Results Container -->
+          <div id="resultsContainer" class="border-t border-green-500/20 pt-5 space-y-5">
+            <!-- Dynamic Analysis Output injected here -->
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-green-500/20 py-3 px-6 text-center text-[11px] text-green-500/60">
+      Smart Link &amp; IP Analysis System &bull; Unified Cybersecurity OSINT Interface
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
